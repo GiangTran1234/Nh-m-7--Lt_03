@@ -1,0 +1,86 @@
+#include <iostream>
+#include <stack>
+#include <string>
+#include <sstream>
+#include <cmath>	
+#include <stdexcept>
+
+using namespace std;
+
+string getNumStack(stack<double> st) {
+    if (st.empty()) return "Rong";
+    string res = "";
+    while (!st.empty()) {
+        ostringstream oss;
+        oss << st.top();
+        res = oss.str() + (res.empty() ? "" : ", ") + res;
+        st.pop();
+    }
+    return res;
+}
+
+void printRow(int step, string token, stack<double> st, string note) {
+    cout << step << "\t| " << token << "\t| " << getNumStack(st)
+         << "\t\t| " << note << "\n";
+}
+
+double evalPostfix(string postfix) {
+    stack<double> st;
+    stringstream ss(postfix);
+    string token;
+    int step = 1;
+
+    cout << "\nBuoc\t| Token\t| Stack\t\t| Ghi chu\n";
+    cout << "-----------------------------------------------------------------\n";
+
+    while (ss >> token) {
+        if (token.length() == 1 && string("+-*/^").find(token[0]) != string::npos) {
+            if (st.size() < 2) {
+                throw runtime_error("Bieu thuc hau to khong hop le!");
+            }
+            double b = st.top(); st.pop();
+            double a = st.top(); st.pop();
+            double ans = 0;
+            if (token == "+") ans = a + b;
+            else if (token == "-") ans = a - b;
+            else if (token == "*") ans = a * b;
+            else if (token == "/") {
+                if (b == 0) throw runtime_error("Loi chia cho 0!");
+                ans = a / b;
+            } else if (token == "^") ans = pow(a, b);
+
+            st.push(ans);
+
+            ostringstream note;
+            note << a << " " << token << " " << b << " = " << ans;
+            printRow(step++, token, st, note.str());
+        }
+        else {
+            double val = stod(token);
+            st.push(val);
+            printRow(step++, token, st, "Push so " + token);
+        }
+    }
+
+    cout << "-----------------------------------------------------------------\n";
+
+    if (st.size() != 1) {
+        throw runtime_error("Bieu thuc hau to du thua toan hang!");
+    }
+
+    return st.top();
+}
+
+int main() {
+    string postfix;
+    cout << "Nhap bieu thuc hau to (cach nhau boi dau cach): ";
+    getline(cin, postfix);
+
+    try {
+        double kq = evalPostfix(postfix);
+        cout << "Gia tri bieu thuc: " << kq << endl;
+    } catch (const exception& e) {
+        cout << "Loi: " << e.what() << endl;
+    }
+    return 0;
+}
