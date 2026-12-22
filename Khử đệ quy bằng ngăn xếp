@@ -1,0 +1,92 @@
+#include <iostream>
+#include <iomanip>
+#include <stack>
+#include <string>
+#include <sstream>
+
+using namespace std;
+
+string llToStr(long long x) {
+    ostringstream oss;
+    oss << x;
+    return oss.str();
+}
+
+string stackToStr(stack<long long> st) {
+    int m = (int)st.size();
+    long long* arr = new long long[m > 0 ? m : 1];
+    for (int i = m - 1; i >= 0; i--) {
+        arr[i] = st.top();
+        st.pop();
+    }
+    ostringstream oss;
+    oss << "[";
+    for (int i = 0; i < m; i++) {
+        oss << arr[i];
+        if (i + 1 < m) oss << ", ";
+    }
+    oss << "]";
+    delete[] arr;
+    return oss.str();
+}
+
+void line4(int w1, int w2, int w3, int w4) {
+    cout << "+" << string(w1 + 2, '-')
+         << "+" << string(w2 + 2, '-')
+         << "+" << string(w3 + 2, '-')
+         << "+" << string(w4 + 2, '-') << "+\n";
+}
+
+int main() {
+    long long n;
+    cout << "Nhap n: ";
+    if (!(cin >> n)) return 0;
+
+    if (n < 0) {
+        cout << "Gia tri khong hop le\n";
+        return 0;
+    }
+    if (n == 0 || n == 1) {
+        cout << "Ket qua: 1\n";
+        return 0;
+    }
+
+    int w1 = 10, w2 = 16, w3 = 22, w4 = 16;
+    line4(w1, w2, w3, w4);
+    cout << "| " << left << setw(w1) << "Buoc"
+         << " | " << left << setw(w2) << "Thao tac"
+         << " | " << left << setw(w3) << "Ngan xep"
+         << " | " << left << setw(w4) << "res" << " |\n";
+    line4(w1, w2, w3, w4);
+
+    int step = 1;
+    stack<long long> st;
+    while (n > 1) {
+        st.push(n);
+        cout << "| " << left << setw(w1) << llToStr(step++)
+             << " | " << left << setw(w2) << ("Push(" + llToStr(n) + ")")
+             << " | " << left << setw(w3) << stackToStr(st)
+             << " | " << left << setw(w4) << "-" << " |\n";
+        n--;
+    }
+
+    long long res = 1;
+    cout << "| " << left << setw(w1) << llToStr(step++)
+         << " | " << left << setw(w2) << "Khoi tao res"
+         << " | " << left << setw(w3) << stackToStr(st)
+         << " | " << left << setw(w4) << llToStr(res) << " |\n";
+
+    while (!st.empty()) {
+        long long x = st.top();
+        st.pop();
+        res *= x;
+        cout << "| " << left << setw(w1) << llToStr(step++)
+             << " | " << left << setw(w2) << ("Pop() -> " + llToStr(x))
+             << " | " << left << setw(w3) << stackToStr(st)
+             << " | " << left << setw(w4) << llToStr(res) << " |\n";
+    }
+
+    line4(w1, w2, w3, w4);
+    cout << "Ket qua: " << res << "\n";
+    return 0;
+}
