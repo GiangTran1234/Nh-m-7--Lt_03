@@ -1,0 +1,75 @@
+#include <iostream>
+#include <iomanip>
+#include <vector>
+#include <string>
+#include <sstream>
+
+using namespace std;
+string intToStr(int x) {
+    ostringstream oss;
+    oss << x;
+    return oss.str();
+}
+string arrToStr(const vector<int>& a) {
+    ostringstream oss;
+    oss << "[";
+    for (int i = 0; i < (int)a.size(); i++) {
+        oss << a[i];
+        if (i + 1 < (int)a.size()) oss << ", ";
+    }
+    oss << "]";
+    return oss.str();
+}
+void line4(int w1, int w2, int w3, int w4) {
+    cout << "+" << string(w1 + 2, '-')
+         << "+" << string(w2 + 2, '-')
+         << "+" << string(w3 + 2, '-')
+         << "+" << string(w4 + 2, '-') << "+\n";
+}
+int main() {
+    int n;
+    cout << "Nhap n: ";
+    if (!(cin >> n) || n <= 0) return 0;
+
+    vector<int> a(n);
+    cout << "Nhap day so: ";
+    for (int i = 0; i < n; i++) cin >> a[i];
+
+    int lenArr = (int)arrToStr(a).size();
+    int w1 = 12, w2 = 12, w3 = 24;
+    int w4 = (lenArr + 2 > 18) ? (lenArr + 2) : 18;
+    line4(w1, w2, w3, w4);
+    cout << "| " << left << setw(w1) << "Buoc (i)"
+         << " | " << left << setw(w2) << "key"
+         << " | " << left << setw(w3) << "Thao tac"
+         << " | " << left << setw(w4) << "Mang" << " |\n";
+    line4(w1, w2, w3, w4);
+
+    cout << "| " << left << setw(w1) << "Ban dau"
+         << " | " << left << setw(w2) << "-"
+         << " | " << left << setw(w3) << "-"
+         << " | " << left << setw(w4) << arrToStr(a) << " |\n";
+
+    for (int i = 1; i <= n - 1; i++) {
+        int key = a[i];
+        int j = i - 1;
+        int shifts = 0;
+        while (j >= 0 && a[j] > key) {
+            a[j + 1] = a[j];
+            j--;
+            shifts++;
+        }
+        a[j + 1] = key;
+
+        string op = (shifts > 0)
+            ? ("Dich " + intToStr(shifts) + ", chen tai " + intToStr(j + 1))
+            : ("Giu tai " + intToStr(j + 1));
+
+        cout << "| " << left << setw(w1) << ("i = " + intToStr(i))
+             << " | " << left << setw(w2) << intToStr(key)
+             << " | " << left << setw(w3) << op
+             << " | " << left << setw(w4) << arrToStr(a) << " |\n";
+    }
+    line4(w1, w2, w3, w4);
+    return 0;
+}
