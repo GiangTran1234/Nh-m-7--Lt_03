@@ -1,0 +1,119 @@
+#include <iostream>
+#include <string>
+using namespace std;
+#define MAX 100
+struct ArrayStack {
+    int arr[MAX];
+    int top;
+    void init() { top = -1; }
+    bool isEmpty() { return top == -1; }
+    bool isFull() { return top == MAX - 1; }
+    void push(int x) {
+        if (isFull()) {
+            cout << "Ngan xep day (Stack Overflow)!\n";
+            return;
+        }
+        arr[++top] = x;
+    }
+    int pop() {
+        if (isEmpty()) {
+            cout << "Ngan xep rong (Stack Underflow)!\n";
+            return -1;
+        }
+        return arr[top--];
+    }
+    int peek() {
+        if (isEmpty()) return -1;
+        return arr[top];
+    }
+    string getState() {
+        if (top == -1) return "[Rong]";
+        string s = "[";
+        for (int i = 0; i <= top; i++) {
+            s += to_string(arr[i]);
+            if (i < top) s += ", ";
+        }
+        s += "]";
+        return s;
+    }
+};
+struct Node {
+    int data;
+    Node* next;
+};
+struct LinkedStack {
+    Node* top;
+    void init() { top = nullptr; }
+    bool isEmpty() { return top == nullptr; }
+    void push(int x) {
+        Node* newNode = new Node();
+        newNode->data = x;
+        newNode->next = top;
+        top = newNode;
+    }
+    int pop() {
+        if (isEmpty()) {
+            cout << "Ngan xep rong (Stack Underflow)!\n";
+            return -1;
+        }
+        Node* temp = top;
+        int val = temp->data;
+        top = top->next;
+        delete temp; 
+        return val;
+    }
+    int peek() {
+        if (isEmpty()) return -1;
+        return top->data;
+    }
+    string getState() {
+        if (top == nullptr) return "[Rong]";
+        int count = 0;
+        for (Node* p = top; p != nullptr; p = p->next) count++;
+        int* temp = new int[count];
+        int idx = count - 1;
+        for (Node* p = top; p != nullptr; p = p->next) {
+            temp[idx--] = p->data;
+        }
+        string s = "[";
+        for (int i = 0; i < count; i++) {
+            s += to_string(temp[i]);
+            if (i < count - 1) s += ", ";
+        }
+        s += "]";
+        delete[] temp;
+        return s;
+    }
+};
+void printRow(int step, string op, string state, string note) {
+    cout << step << "\t| " << op << "\t\t| " << state << "\t\t| " << note << "\n";
+}
+int main() {
+    ArrayStack s1;
+    s1.init();
+    cout << "=== BANG TRANG THAI ARRAY STACK ===\n";
+    cout << "Buoc\t| Thao tac\t| Ngan xep\t\t| Ghi chu\n";
+    cout << "-------------------------------------------------------------------\n";
+    printRow(0, "init()", s1.getState(), "Khoi tao rong");
+    s1.push(10); printRow(1, "push(10)", s1.getState(), "Them 10");
+    s1.push(25); printRow(2, "push(25)", s1.getState(), "Them 25");
+    s1.push(40); printRow(3, "push(40)", s1.getState(), "Them 40");
+    int x = s1.pop(); printRow(4, "pop()", s1.getState(), "Lay ra " + to_string(x));
+    s1.push(5);  printRow(5, "push(5)", s1.getState(), "Them 5");
+    cout << "-------------------------------------------------------------------\n";
+    cout << "Dinh hien tai (ArrayStack): " << s1.peek() << "\n\n";
+    LinkedStack s2;
+    s2.init();
+    cout << "=== BANG TRANG THAI LINKED STACK ===\n";
+    cout << "Buoc\t| Thao tac\t| Ngan xep\t\t| Ghi chu\n";
+    cout << "-------------------------------------------------------------------\n";
+    printRow(0, "init()", s2.getState(), "Khoi tao rong");
+    s2.push(10); printRow(1, "push(10)", s2.getState(), "Them 10");
+    s2.push(25); printRow(2, "push(25)", s2.getState(), "Them 25");
+    s2.push(40); printRow(3, "push(40)", s2.getState(), "Them 40");
+    int y = s2.pop(); printRow(4, "pop()", s2.getState(), "Lay ra " + to_string(y));
+    s2.push(5);  printRow(5, "push(5)", s2.getState(), "Them 5");
+    cout << "-------------------------------------------------------------------\n";
+    cout << "Dinh hien tai (LinkedStack): " << s2.peek() << "\n";
+    return 0;
+}
