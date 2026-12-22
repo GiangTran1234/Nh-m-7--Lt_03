@@ -1,0 +1,33 @@
+# Nh-m-7--Lt_03#include <iostream>
+using namespace std;
+int countMove = 0;
+void Hanoi(int n, char A, char B, char C) {
+	if (n == 1) {
+		countMove++;
+		cout << "Buoc " << countMove
+		<< ": Chuyen dia tu "
+		<< A << " sang " << C << endl;
+	return;
+	}
+	Hanoi(n - 1, A, C, B);  
+		countMove++;  
+		cout << "Buoc " << countMove  
+     		<< ": Chuyen dia tu "  
+     		<< A << " sang " << C << endl;  
+
+		Hanoi(n - 1, B, A, C);
+	}
+int main() {
+int n;
+	cout << "Nhap so dia n: ";  
+	cin >> n;  
+
+	if (n < 1) {  
+    	cout << "So dia khong hop le!";  
+    	return 0;  
+	}  
+	Hanoi(n, 'A', 'B', 'C');  
+		cout << "Tong so lan di chuyen: "  
+     	<< countMove << endl;  
+	return 0;
+}
