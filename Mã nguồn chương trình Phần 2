@@ -1,0 +1,163 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+struct Segment {
+    double left, right;
+};
+struct Node {
+    Segment data;
+    Node* next;
+};
+
+typedef Node* List;
+void init(List &head) {
+    head = NULL;
+}
+void addNode(List &head, Segment x) {
+    Node* p = new Node;
+    p->data = x;
+    p->next = NULL;
+
+    if (head == NULL) {
+        head = p;
+        return;
+    }
+
+    Node* q = head;
+    while (q->next != NULL) {
+        q = q->next;
+    }
+
+    q->next = p;
+}
+void input(List &head, int &n, double &a, double &b) {
+    cout << "Nhap a, b: ";
+    cin >> a >> b;
+
+    cout << "Nhap so luong doan: ";
+    cin >> n;
+
+    for (int i = 0; i < n; i++) {
+        Segment x;
+
+        cout << "Doan " << i + 1 << " (left right): ";
+        cin >> x.left >> x.right;
+
+        if (x.left > x.right) {
+            double temp = x.left;
+            x.left = x.right;
+            x.right = temp;
+        }
+
+        addNode(head, x);
+    }
+}
+
+// Ham duyet danh sach
+void display(List head) {
+    cout << "\nDanh sach cac doan:\n";
+
+    Node* p = head;
+    while (p != NULL) {
+        cout << "[" << p->data.left
+             << ", " << p->data.right << "]\n";
+        p = p->next;
+    }
+}
+void sortList(List head) {
+    for (Node* p = head; p != NULL; p = p->next) {
+        for (Node* q = p->next; q != NULL; q = q->next) {
+            if (p->data.left > q->data.left ||
+               (p->data.left == q->data.left &&
+                p->data.right < q->data.right)) {
+
+                Segment temp = p->data;
+                p->data = q->data;
+                q->data = temp;
+            }
+        }
+    }
+}
+bool greedy(List head, double a, double b,
+            vector<Segment> &result) {
+
+    double covered = a;
+    Node* p = head;
+
+    while (covered < b) {
+        Node* best = NULL;
+        while (p != NULL && p->data.left <= covered) {
+
+            if (p->data.right > covered) {
+                if (best == NULL ||
+                    p->data.right > best->data.right) {
+                    best = p;
+                }
+            }
+
+            p = p->next;
+        }
+        if (best == NULL) {
+            return false;
+        }
+
+        result.push_back(best->data);
+        covered = best->data.right;
+    }
+
+    return true;
+}
+
+void output(bool found, vector<Segment> result) {
+    if (!found) {
+        cout << "\nKhong the phu kin doan muc tieu!\n";
+        return;
+    }
+
+    cout << "\nSo doan it nhat: "
+         << result.size() << endl;
+
+    cout << "Cac doan duoc chon:\n";
+
+    for (int i = 0; i < result.size(); i++) {
+        cout << "[" << result[i].left
+             << ", " << result[i].right << "]\n";
+    }
+}
+void freeList(List &head) {
+    while (head != NULL) {
+        Node* p = head;
+        head = head->next;
+        delete p;
+    }
+}
+
+int main() {
+    List head;
+    init(head);
+
+    int n;
+    double a, b;
+
+    input(head, n, a, b);
+
+    if (a >= b || n < 0) {
+        cout << "Du lieu khong hop le!\n";
+        freeList(head);
+        return 0;
+    }
+
+    sortList(head);
+
+    display(head);
+
+    vector<Segment> result;
+
+    bool found = greedy(head, a, b, result);
+
+    output(found, result);
+
+    freeList(head);
+    return 0;
+}
