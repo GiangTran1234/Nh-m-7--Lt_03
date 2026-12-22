@@ -1,0 +1,117 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <chrono>
+#include <random>
+using namespace std;
+using namespace chrono;
+void selectionSort(vector<int>& a) {
+    int n = a.size();
+    for (int i = 0; i < n - 1; i++) {
+        int minIndex = i;
+        for (int j = i + 1; j < n; j++) {
+            if (a[j] < a[minIndex])
+                minIndex = j;
+        }
+        swap(a[i], a[minIndex]);
+    }
+}
+void insertionSort(vector<int>& a) {
+    int n = a.size();
+    for (int i = 1; i < n; i++) {
+        int key = a[i];
+        int j = i - 1;
+        while (j >= 0 && a[j] > key) {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = key;
+    }
+}
+void bubbleSort(vector<int>& a) {
+    int n = a.size();
+    for (int i = 0; i < n - 1; i++) {
+        bool swapped = false;
+        for (int j = 0; j < n - i - 1; j++) {
+            if (a[j] > a[j + 1]) {
+                swap(a[j], a[j + 1]);
+                swapped = true;
+            }
+        }
+        if (!swapped)
+            break;
+    }
+}
+int partitionArray(vector<int>& a, int low, int high) {
+    int pivot = a[high];
+    int i = low - 1;
+    for (int j = low; j < high; j++) {
+        if (a[j] <= pivot) {
+            i++;
+            swap(a[i], a[j]);
+        }
+    }
+    swap(a[i + 1], a[high]);
+    return i + 1;
+}
+void quickSort(vector<int>& a, int low, int high) {
+    if (low < high) {
+        int p = partitionArray(a, low, high);
+        quickSort(a, low, p - 1);
+        quickSort(a, p + 1, high);
+    }
+}
+template <typename Function>
+double measureTime(Function sortFunction) {
+    auto start = high_resolution_clock::now();
+    sortFunction();
+    auto end = high_resolution_clock::now();
+    return duration<double, milli>(end - start).count();
+}
+bool isSorted(const vector<int>& a) {
+    for (int i = 1; i < (int)a.size(); i++) {
+        if (a[i] < a[i - 1])
+            return false;
+    }
+    return true;
+}
+int main() {
+    mt19937 rng(42);
+    uniform_int_distribution<int> dist(-100000, 100000);
+    int sizes[] = {1000, 3000, 5000};
+    cout << "SO SANH BON THUAT TOAN SAP XEP\n";
+    for (int n : sizes) {
+        vector<int> original(n);
+        for (int i = 0; i < n; i++)
+            original[i] = dist(rng);
+        vector<int> a1 = original;
+        vector<int> a2 = original;
+        vector<int> a3 = original;
+        vector<int> a4 = original;
+        double t1 = measureTime([&]() {
+            selectionSort(a1);
+        });
+        double t2 = measureTime([&]() {
+            insertionSort(a2);
+        });
+        double t3 = measureTime([&]() {
+            bubbleSort(a3);
+        });
+        double t4 = measureTime([&]() {
+            quickSort(a4, 0, n - 1);
+        });
+        cout << "\nSo phan tu n = " << n << endl;
+        cout << "Selection Sort: " << t1 << " ms\n";
+        cout << "Insertion Sort: " << t2 << " ms\n";
+        cout << "Bubble Sort:    " << t3 << " ms\n";
+        cout << "Quick Sort:     " << t4 << " ms\n";
+        bool correct = isSorted(a1) &&
+                       isSorted(a2) &&
+                       isSorted(a3) &&
+                       isSorted(a4) &&
+                       a1 == a2 && a2 == a3 && a3 == a4;
+        cout << "Kiem tra ket qua: "
+             << (correct ? "CHINH XAC" : "SAI") << endl;
+    }
+    return 0;
+}
